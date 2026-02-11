@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفاصيل المنتج - متجر الشتاء الدافئ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1>🧥 متجر الشتاء الدافئ</h1>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">الرئيسية</a></li>
+                        <li><a href="cart.html">السلة</a></li>
+                        <li><a href="checkout.html">الدفع</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="product-detail">
+                <div class="back-link">
+                    <a href="index.html">← العودة إلى الرئيسية</a>
+                </div>
+                
+                <div id="product-content">
+                    <!-- سيتم ملء المحتوى عبر JavaScript -->
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-large" onclick="addToCart()">➕ إضافة إلى السلة</button>
+                    <a href="cart.html" class="btn btn-secondary">🛒 عرض السلة</a>
+                </div>
+                
+                <div id="message" class="message" style="display: none;"></div>
+                
+                <div class="product-description">
+                    <h3>وصف المنتج:</h3>
+                    <p>منتج شتوي عالي الجودة، مصنوع من أجود الخامات ليمنحك الدفء والأناقة في أيام الشتاء الباردة. متوفر بمقاسات وألوان متعددة.</p>
+                    <ul>
+                        <li>✅ خامة عالية الجودة</li>
+                        <li>✅ مناسب للاستخدام اليومي</li>
+                        <li>✅ غسيل في الغسالة</li>
+                        <li>✅ متوفر بجميع المقاسات</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2024 متجر الشتاء الدافئ - مجرد موقع تجريبي وهمي</p>
+        </div>
+    </footer>
+
+    <script>
+        // استخراج معلومات المنتج من URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+        const productName = urlParams.get('name');
+        const productPrice = urlParams.get('price');
+        const productImage = urlParams.get('image');
+
+        // عرض معلومات المنتج
+        const productContent = document.getElementById('product-content');
+        productContent.innerHTML = `
+            <div class="product-detail-grid">
+                <div class="product-detail-image">
+                    <img src="images/${productImage || 'placeholder.jpg'}" alt="${productName}" onerror="this.src='https://via.placeholder.com/500x600?text=' + encodeURIComponent('${productName}')">
+                </div>
+                <div class="product-detail-info">
+                    <h2>${productName}</h2>
+                    <p class="price-large">₪${productPrice}</p>
+                    <p class="availability">✅ متوفر في المخزون</p>
+                    <div class="quantity-selector">
+                        <label for="quantity">الكمية:</label>
+                        <input type="number" id="quantity" value="1" min="1" max="10">
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // دالة إضافة إلى السلة
+        function addToCart() {
+            const quantity = document.getElementById('quantity').value;
+            const message = document.getElementById('message');
+            
+            // تخزين المنتج في localStorage
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            
+            const existingProduct = cart.find(item => item.id === productId);
+            
+            if (existingProduct) {
+                existingProduct.quantity = parseInt(existingProduct.quantity) + parseInt(quantity);
+            } else {
+                cart.push({
+                    id: productId,
+                    name: productName,
+                    price: productPrice,
+                    image: productImage,
+                    quantity: parseInt(quantity)
+                });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            
+            // عرض رسالة النجاح
+            message.style.display = 'block';
+            message.textContent = `✅ تم إضافة ${quantity} ${parseInt(quantity) > 1 ? 'قطع' : 'قطعة'} من ${productName} إلى السلة!`;
+            message.className = 'message success';
+            
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

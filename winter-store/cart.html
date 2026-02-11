@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سلة التسوق - متجر الشتاء الدافئ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1>🧥 متجر الشتاء الدافئ</h1>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">الرئيسية</a></li>
+                        <li><a href="cart.html">السلة</a></li>
+                        <li><a href="checkout.html">الدفع</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h2 class="page-title">🛒 سلة التسوق</h2>
+            
+            <div id="cart-container"></div>
+            
+            <div id="empty-cart" style="display: none;">
+                <p class="empty-message">السلة فارغة! تسوق الآن من صفحة المنتجات.</p>
+                <a href="index.html" class="btn">تصفح المنتجات</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2024 متجر الشتاء الدافئ - مجرد موقع تجريبي وهمي</p>
+        </div>
+    </footer>
+
+    <script>
+        function displayCart() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const cartContainer = document.getElementById('cart-container');
+            const emptyCart = document.getElementById('empty-cart');
+            
+            if (cart.length === 0) {
+                cartContainer.style.display = 'none';
+                emptyCart.style.display = 'block';
+                return;
+            }
+            
+            cartContainer.style.display = 'block';
+            emptyCart.style.display = 'none';
+            
+            let total = 0;
+            let cartHTML = `
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>السعر</th>
+                            <th>الكمية</th>
+                            <th>المجموع</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            cart.forEach((item, index) => {
+                const itemTotal = parseInt(item.price) * parseInt(item.quantity);
+                total += itemTotal;
+                
+                cartHTML += `
+                    <tr>
+                        <td>
+                            <div class="cart-product">
+                                <img src="images/${item.image || 'placeholder.jpg'}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/100x100?text=' + encodeURIComponent('${item.name}')">
+                                <span>${item.name}</span>
+                            </div>
+                        </td>
+                        <td>₪${item.price}</td>
+                        <td>
+                            <input type="number" min="1" max="10" value="${item.quantity}" onchange="updateQuantity(${index}, this.value)">
+                        </td>
+                        <td>₪${itemTotal}</td>
+                        <td>
+                            <button onclick="removeItem(${index})" class="btn-remove">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            cartHTML += `
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="total-label">الإجمالي:</td>
+                            <td class="total-amount">₪${total}</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div class="cart-actions">
+                    <a href="index.html" class="btn btn-secondary">مواصلة التسوق</a>
+                    <a href="checkout.html" class="btn">إتمام الدفع</a>
+                </div>
+            `;
+            
+            cartContainer.innerHTML = cartHTML;
+        }
+        
+        function updateQuantity(index, newQuantity) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (parseInt(newQuantity) > 0) {
+                cart[index].quantity = parseInt(newQuantity);
+                localStorage.setItem('cart', JSON.stringify(cart));
+                displayCart();
+            }
+        }
+        
+        function removeItem(index) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            displayCart();
+        }
+        
+        // عرض السلة عند تحميل الصفحة
+        displayCart();
+    </script>
+</body>
+</html>

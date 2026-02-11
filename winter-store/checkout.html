@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إتمام الدفع - متجر الشتاء الدافئ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1>🧥 متجر الشتاء الدافئ</h1>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">الرئيسية</a></li>
+                        <li><a href="cart.html">السلة</a></li>
+                        <li><a href="checkout.html">الدفع</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h2 class="page-title">💳 إتمام الدفع</h2>
+            
+            <div id="checkout-content">
+                <!-- نموذج الدفع الوهمي -->
+                <div class="checkout-form">
+                    <div class="order-summary">
+                        <h3>ملخص الطلب</h3>
+                        <div id="order-items"></div>
+                        <div id="order-total"></div>
+                    </div>
+                    
+                    <h3>معلومات الشحن</h3>
+                    <form id="checkout-form" onsubmit="processOrder(event)">
+                        <div class="form-group">
+                            <label for="name">الاسم الكامل:</label>
+                            <input type="text" id="name" required placeholder="أدخل اسمك الكامل">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">البريد الإلكتروني:</label>
+                            <input type="email" id="email" required placeholder="example@domain.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">رقم الهاتف:</label>
+                            <input type="tel" id="phone" required placeholder="05xxxxxxxx">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="address">عنوان الشحن:</label>
+                            <textarea id="address" required placeholder="العنوان بالكامل"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="city">المدينة:</label>
+                            <input type="text" id="city" required placeholder="المدينة">
+                        </div>
+                        
+                        <h3>طريقة الدفع</h3>
+                        <div class="payment-methods">
+                            <div class="payment-method">
+                                <input type="radio" id="credit" name="payment" value="credit" checked>
+                                <label for="credit">💳 بطاقة ائتمان</label>
+                            </div>
+                            <div class="payment-method">
+                                <input type="radio" id="cash" name="payment" value="cash">
+                                <label for="cash">💰 دفع نقدي عند الاستلام</label>
+                            </div>
+                            <div class="payment-method">
+                                <input type="radio" id="paypal" name="payment" value="paypal">
+                                <label for="paypal">📱 PayPal</label>
+                            </div>
+                        </div>
+                        
+                        <div id="credit-card-fields">
+                            <div class="form-group">
+                                <label for="card-number">رقم البطاقة:</label>
+                                <input type="text" id="card-number" placeholder="xxxx-xxxx-xxxx-xxxx">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group half">
+                                    <label for="expiry">تاريخ الانتهاء:</label>
+                                    <input type="text" id="expiry" placeholder="MM/YY">
+                                </div>
+                                <div class="form-group half">
+                                    <label for="cvv">CVV:</label>
+                                    <input type="text" id="cvv" placeholder="xxx">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-large">تأكيد الطلب</button>
+                    </form>
+                    
+                    <div id="order-message" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2024 متجر الشتاء الدافئ - مجرد موقع تجريبي وهمي</p>
+        </div>
+    </footer>
+
+    <script>
+        function displayOrderSummary() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const orderItems = document.getElementById('order-items');
+            const orderTotal = document.getElementById('order-total');
+            
+            if (cart.length === 0) {
+                window.location.href = 'cart.html';
+                return;
+            }
+            
+            let total = 0;
+            let itemsHTML = '';
+            
+            cart.forEach(item => {
+                const itemTotal = parseInt(item.price) * parseInt(item.quantity);
+                total += itemTotal;
+                itemsHTML += `
+                    <div class="order-item">
+                        <span>${item.name} x ${item.quantity}</span>
+                        <span>₪${itemTotal}</span>
+                    </div>
+                `;
+            });
+            
+            orderItems.innerHTML = itemsHTML;
+            orderTotal.innerHTML = `
+                <div class="order-total">
+                    <strong>المجموع الكلي:</strong>
+                    <strong>₪${total}</strong>
+                </div>
+            `;
+        }
+        
+        function processOrder(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const messageDiv = document.getElementById('order-message');
+            
+            if (name && email) {
+                messageDiv.style.display = 'block';
+                messageDiv.innerHTML = `
+                    <div class="success-message">
+                        ✅ تم استلام طلبك بنجاح!
+                        <br>
+                        <br>
+                        شكراً لك ${name} على طلبك من متجر الشتاء الدافئ.
+                        <br>
+                        سيتم التواصل معك عبر البريد الإلكتروني: ${email}
+                        <br>
+                        <br>
+                        <a href="index.html" class="btn">العودة للتسوق</a>
+                    </div>
+                `;
+                
+                // إفراغ السلة بعد الطلب
+                localStorage.removeItem('cart');
+                
+                // إخفاء النموذج
+                document.getElementById('checkout-form').style.display = 'none';
+                document.querySelector('.order-summary').style.display = 'none';
+            }
+        }
+        
+        // عرض ملخص الطلب عند تحميل الصفحة
+        displayOrderSummary();
+        
+        // إظهار/إخفاء حقول بطاقة الائتمان
+        document.querySelectorAll('input[name="payment"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const creditFields = document.getElementById('credit-card-fields');
+                creditFields.style.display = this.value === 'credit' ? 'block' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>
